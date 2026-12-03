@@ -46,10 +46,10 @@ cargo run --bin console -- debug:container  # the services
 | [`config/routes.rs`](config/routes.rs) | The route table: every controller is listed here |
 | [`config/services.rs`](config/services.rs) | Parameters read from the environment |
 | [`config/packages/`](config/packages) | One file per package: `framework.rs`, `monolog.rs` |
-| [`src/controller/`](src/controller) | `#[route]` handlers |
-| [`src/service/`](src/service) | `#[service]` structs, autowired by type |
-| [`src/command/`](src/command) | Console commands |
-| `src/entity/`, `src/repository/`, `src/message/`, `src/message_handler/`, `src/event_subscriber/`, `src/security/` | Empty modules, ready for their components |
+| [`src/Controller/`](src/Controller) | `#[route]` handlers |
+| [`src/Service/`](src/Service) | `#[service]` structs, autowired by type |
+| [`src/Command/`](src/Command) | Console commands |
+| `src/Entity/`, `src/Repository/`, `src/Message/`, `src/MessageHandler/`, `src/EventSubscriber/`, `src/Security/` | Empty modules, ready for their components |
 | [`build.rs`](build.rs) | Generates the service container at compile time |
 | [`tests/app.rs`](tests/app.rs) | Functional tests with the test client |
 | [`installer/`](installer) | `symfony new`; not copied into projects |
