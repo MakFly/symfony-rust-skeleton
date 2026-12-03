@@ -41,6 +41,9 @@ cargo run --bin console -- debug:container  # the services
 - Depend on `symfony` alone for the framework: every component is a module
   of it (`symfony::routing`, `symfony::container`, ...).
 - `bin/console` is the only binary.
+- `.env` sets `APP_ENV=dev` only: `APP_DEBUG` follows `APP_ENV` (on
+  except in `prod`, where 500 responses hide their detail). Do not set
+  `APP_DEBUG` in `.env`, or `prod` would show it.
 - `.env` holds defaults committed to git, never a secret. Secrets go in
   `.env.local` or the real environment; both `.env.local` and
   `.env.*.local` are git-ignored.
