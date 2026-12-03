@@ -24,6 +24,8 @@ cargo run --bin console -- debug:container  # the services
 - `config/services.rs`: parameters (`#[parameters]`), read from the
   environment and injected with `#[autowire(param = "...")]`.
 - `config/packages/`: framework configuration, one file per package.
+  `framework.rs` lists the environment variables and the optional
+  features; `monolog.rs` declares log channels (`channels!`).
 - `src/command/`: a `#[service]` implementing `symfony::console::Command`
   becomes a `bin/console` subcommand.
 - `src/entity/`, `src/repository/`, `migrations/`: persistence.
@@ -44,6 +46,11 @@ cargo run --bin console -- debug:container  # the services
 - `.env` sets `APP_ENV=dev` only: `APP_DEBUG` follows `APP_ENV` (on
   except in `prod`, where 500 responses hide their detail). Do not set
   `APP_DEBUG` in `.env`, or `prod` would show it.
+- Logs: the recipe of `APP_ENV`, to stderr. Log with the `tracing` macros,
+  or with an injected `Logger` and `symfony::log::info!(self.logger, ...)`.
+- The `profiler` feature of `symfony` is for local development only, never
+  in a production build: its profiles (under `var/`, git-ignored) hold
+  full URLs, headers and error messages.
 - `.env` holds defaults committed to git, never a secret. Secrets go in
   `.env.local` or the real environment; both `.env.local` and
   `.env.*.local` are git-ignored.

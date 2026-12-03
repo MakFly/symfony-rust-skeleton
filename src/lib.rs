@@ -3,6 +3,8 @@
 
 #[path = "../config/packages/framework.rs"]
 pub mod framework;
+#[path = "../config/packages/monolog.rs"]
+pub mod monolog;
 #[path = "../config/routes.rs"]
 pub mod routes;
 #[path = "../config/services.rs"]

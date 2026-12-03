@@ -640,6 +640,7 @@ dependencies = [
  "symfony-log",
  "symfony-routing",
  "symfony-server",
+ "symfony-stopwatch",
  "symfony-test",
  "tokio",
  "tracing",
@@ -742,6 +743,7 @@ dependencies = [
  "axum",
  "hyper",
  "symfony-http-kernel-macros",
+ "symfony-stopwatch",
  "tokio",
  "tower",
 ]
@@ -760,12 +762,14 @@ dependencies = [
 name = "symfony-log"
 version = "0.0.0"
 dependencies = [
+ "http",
  "serde_json",
  "symfony-clock",
  "thiserror",
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
+ "uuid",
 ]
 
 [[package]]
@@ -799,6 +803,17 @@ dependencies = [
  "tokio",
  "tower",
  "tracing",
+]
+
+[[package]]
+name = "symfony-stopwatch"
+version = "0.0.0"
+dependencies = [
+ "symfony-clock",
+ "symfony-container",
+ "symfony-container-codegen",
+ "thiserror",
+ "tokio",
 ]
 
 [[package]]
