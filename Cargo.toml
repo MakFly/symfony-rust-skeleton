@@ -58,6 +58,7 @@ members = [
     "framework/symfony-stopwatch",
     "framework/symfony-test",
     "framework/symfony-test-macros",
+    "framework/symfony-web-profiler",
 ]
 
 [workspace.package]
