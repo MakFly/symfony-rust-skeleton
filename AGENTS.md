@@ -43,7 +43,7 @@ cargo run --bin console -- debug:container  # the services
 - Depend on `symfony` alone for the framework: every component is a module
   of it (`symfony::routing`, `symfony::container`, ...).
 - `bin/console` is the only binary.
-- `.env` sets `APP_ENV=dev` only: `APP_DEBUG` follows `APP_ENV` (on
+- `.env`, written by `symfony new`, sets `APP_ENV=dev` only: `APP_DEBUG` follows `APP_ENV` (on
   except in `prod`, where 500 responses hide their detail). Do not set
   `APP_DEBUG` in `.env`, or `prod` would show it.
 - Logs: the recipe of `APP_ENV`, to stderr. Log with the `tracing` macros,

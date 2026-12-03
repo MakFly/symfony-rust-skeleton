@@ -7,7 +7,8 @@ use symfony::config::Environment;
 use symfony::container::Overrides;
 use symfony::test::Client;
 
-/// The application booted with `.env` and `APP_NAME=test-app`.
+/// The application booted with the project's `.env` files, if any, and
+/// `APP_NAME=test-app`.
 fn app() -> Router {
     let real = HashMap::from([("APP_NAME".to_owned(), "test-app".to_owned())]);
     let env =
