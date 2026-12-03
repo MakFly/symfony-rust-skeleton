@@ -1,0 +1,34 @@
+[package]
+name = "skeleton"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# The crate is `app` whatever the project is called, like Symfony's `App\`
+# namespace: `bin/console.rs` and `tests/` say `app::...`.
+[lib]
+name = "app"
+
+# `bin/console` is the only binary: `serve`, `debug:*` and the application's
+# commands are its subcommands.
+[[bin]]
+name = "console"
+path = "bin/console.rs"
+
+[dependencies]
+symfony = { path = "../crates/symfony" }
+
+# The build script generates the service container.
+[build-dependencies]
+symfony = { path = "../crates/symfony", default-features = false, features = ["build"] }
+
+# A project of its own, not a member of an enclosing workspace.
+[workspace]
+
+# Smaller dev artifacts: line tables only for the application, no debug info
+# for dependencies. Backtraces keep file and line numbers.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
