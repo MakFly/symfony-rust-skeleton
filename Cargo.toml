@@ -16,14 +16,11 @@ name = "console"
 path = "bin/console.rs"
 
 [dependencies]
-symfony = { path = "../crates/symfony" }
+symfony = { path = "framework/symfony" }
 
 # The build script generates the service container.
 [build-dependencies]
-symfony = { path = "../crates/symfony", default-features = false, features = ["build"] }
-
-# A project of its own, not a member of an enclosing workspace.
-[workspace]
+symfony = { path = "framework/symfony", default-features = false, features = ["build"] }
 
 # Smaller dev artifacts: line tables only for the application, no debug info
 # for dependencies. Backtraces keep file and line numbers.
@@ -32,3 +29,44 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# The project is a workspace of its own. In the symfony-rust repository the
+# workspace also holds the framework's crates; `symfony new` keeps the
+# `[workspace]` line alone, so a generated project has no tables below it.
+[workspace]
+resolver = "3"
+members = [
+    "framework/symfony",
+    "framework/symfony-clock",
+    "framework/symfony-config",
+    "framework/symfony-config-macros",
+    "framework/symfony-console",
+    "framework/symfony-container",
+    "framework/symfony-container-codegen",
+    "framework/symfony-container-console",
+    "framework/symfony-container-macros",
+    "framework/symfony-error",
+    "framework/symfony-guarantees",
+    "framework/symfony-http-kernel",
+    "framework/symfony-http-kernel-macros",
+    "framework/symfony-installer",
+    "framework/symfony-log",
+    "framework/symfony-profiler",
+    "framework/symfony-routing",
+    "framework/symfony-routing-macros",
+    "framework/symfony-server",
+    "framework/symfony-stopwatch",
+    "framework/symfony-test",
+    "framework/symfony-test-macros",
+]
+
+[workspace.package]
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+proc-macro2 = "1.0.107"
+quote = "1.0.47"
+syn = { version = "3.0.10", features = ["full"] }
+thiserror = "2.0.21"
+trybuild = "1.0.126"
