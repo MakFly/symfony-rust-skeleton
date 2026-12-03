@@ -9,28 +9,24 @@
 //! ```
 //!
 //! The repository root is the skeleton, like `symfony/skeleton`: an
-//! application whose `Cargo.toml` is also the workspace of the framework's
-//! crates under `framework/`. [`new_project`] copies the application's
-//! files ([`SKELETON_ENTRIES`]), without local files, into the target
-//! directory, writes its `.env` ([`DOT_ENV`]) and its `AGENTS.md`
-//! ([`PROJECT_AGENTS`]), names the package after the directory, keeps the
-//! `[workspace]` line of the manifest without the framework's tables, and
-//! points the `symfony` dependency at this checkout's `framework/symfony`
-//! with an absolute path. Nothing is published
-//! to crates.io, so a path dependency is the simplest way for the project to
-//! build: no registry, no `[patch]`, and moving the project elsewhere on the
-//! machine keeps it building. Both paths are fixed when this crate is
-//! compiled, so the binary works from the checkout it was built in.
+//! application that depends on the framework's git repository.
+//! [`new_project`] copies the application's files ([`SKELETON_ENTRIES`]),
+//! without local files, into the target directory, writes its `.env`
+//! ([`DOT_ENV`]) and its `AGENTS.md` ([`PROJECT_AGENTS`]), names the
+//! package after the directory and keeps the `[workspace]` line of the
+//! manifest without the installer's tables. The skeleton's path is fixed
+//! when this crate is compiled, so the binary works from the checkout it
+//! was built in.
 
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
 /// The repository root, which is the skeleton.
-pub const SKELETON_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+pub const SKELETON_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
 /// What a project gets from the skeleton: the application, not the
-/// framework, the repository's own files (`AGENTS.md`, `CLAUDE.md`,
-/// `scripts/`) or local ones.
+/// installer, the repository's own files (`AGENTS.md`, `CLAUDE.md`,
+/// `README.md`, `scripts/`) or local ones.
 pub const SKELETON_ENTRIES: [&str; 10] = [
     ".agents",
     ".gitignore",
@@ -43,18 +39,14 @@ pub const SKELETON_ENTRIES: [&str; 10] = [
     "src",
     "tests",
 ];
-/// The project's `AGENTS.md`; the repository's own is about the framework.
+/// The project's `AGENTS.md`; the repository's own is about the repository.
 pub const PROJECT_AGENTS: &str = include_str!("../AGENTS.md");
-/// The framework crate the generated project depends on.
-const FRAMEWORK_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../symfony");
 /// The generated `.env`: `APP_DEBUG` follows `APP_ENV`, so it is not set
 /// and `APP_ENV=prod` alone turns debug off.
 pub const DOT_ENV: &str = "APP_ENV=dev\n";
 /// The skeleton's package name, replaced by the project's.
 const SKELETON_NAME: &str = "name = \"skeleton\"";
-/// The skeleton's dependency on the framework, relative to the root.
-const SKELETON_FRAMEWORK_PATH: &str = "path = \"framework/symfony\"";
-/// The manifest's last table: the framework's workspace tables follow it.
+/// The manifest's last table: the installer's workspace tables follow it.
 const WORKSPACE: &str = "[workspace]";
 
 #[derive(Debug, thiserror::Error)]
@@ -100,7 +92,6 @@ pub fn new_project_from(skeleton: &Path, target: &Path) -> Result<(), InstallErr
     if !is_package_name(&name) {
         return Err(InstallError::InvalidName(name));
     }
-    let framework = fs::canonicalize(FRAMEWORK_DIR).map_err(io_error(Path::new(FRAMEWORK_DIR)))?;
     fs::create_dir(target).map_err(|source| match source.kind() {
         io::ErrorKind::AlreadyExists => InstallError::Exists(target.to_owned()),
         _ => io_error(target)(source),
@@ -110,7 +101,7 @@ pub fn new_project_from(skeleton: &Path, target: &Path) -> Result<(), InstallErr
     let result = copy_dir(skeleton, target, true)
         .and_then(|()| fs::write(&dot_env, DOT_ENV).map_err(io_error(&dot_env)))
         .and_then(|()| fs::write(&agents, PROJECT_AGENTS).map_err(io_error(&agents)))
-        .and_then(|()| rename_package(target, &name, &framework));
+        .and_then(|()| rename_package(target, &name));
     if result.is_err() {
         // Created by this call above, so ours alone.
         let _ = fs::remove_dir_all(target);
@@ -160,19 +151,10 @@ fn copy_dir(from: &Path, to: &Path, root: bool) -> Result<(), InstallError> {
     Ok(())
 }
 
-/// Names the package `name` in `Cargo.toml` and `Cargo.lock`, points the
-/// framework dependency at `framework`, and drops the framework's workspace
-/// tables after the `[workspace]` line.
-fn rename_package(target: &Path, name: &str, framework: &Path) -> Result<(), InstallError> {
+/// Names the package `name` in `Cargo.toml` and `Cargo.lock` and drops
+/// the installer's workspace tables after the `[workspace]` line.
+fn rename_package(target: &Path, name: &str) -> Result<(), InstallError> {
     let package = format!("name = \"{name}\"");
-    let framework = framework.to_str().ok_or_else(|| InstallError::Io {
-        path: framework.to_owned(),
-        source: io::Error::new(io::ErrorKind::InvalidData, "the path is not UTF-8"),
-    })?;
-    let framework = format!(
-        "path = \"{}\"",
-        framework.replace('\\', "\\\\").replace('"', "\\\"")
-    );
     let manifest = target.join("Cargo.toml");
     let text = fs::read_to_string(&manifest).map_err(io_error(&manifest))?;
     // Up to the `[workspace]` line and its line ending, LF or CRLF (a
@@ -186,10 +168,7 @@ fn rename_package(target: &Path, name: &str, framework: &Path) -> Result<(), Ins
             break;
         }
     }
-    let text = &text[..end];
-    let text = text
-        .replacen(SKELETON_NAME, &package, 1)
-        .replace(SKELETON_FRAMEWORK_PATH, &framework);
+    let text = text[..end].replacen(SKELETON_NAME, &package, 1);
     fs::write(&manifest, text).map_err(io_error(&manifest))?;
     let lock = target.join("Cargo.lock");
     let text = fs::read_to_string(&lock).map_err(io_error(&lock))?;

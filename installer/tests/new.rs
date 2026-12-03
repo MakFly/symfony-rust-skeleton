@@ -124,9 +124,9 @@ fn skeleton_follows_the_symfony_layout() {
         "{manifest}"
     );
     assert!(!project.join("src/main.rs").exists() && !project.join("src/bin").exists());
-    // The application alone: the framework and the repository's own files
+    // The application alone: the installer and the repository's own files
     // stay in the repository.
-    for repository_only in ["framework", "scripts", "CLAUDE.md"] {
+    for repository_only in ["installer", "scripts", "CLAUDE.md", "README.md"] {
         assert!(
             !project.join(repository_only).exists(),
             "{repository_only} was copied"
@@ -166,7 +166,7 @@ fn skeleton_depends_on_symfony_alone_and_copies_profile_dev() {
             "{dependencies:?}"
         );
     }
-    let workspace = read(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Cargo.toml"));
+    let workspace = read(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../Cargo.toml"));
     assert_eq!(profile_dev(&manifest), profile_dev(&workspace));
 }
 
